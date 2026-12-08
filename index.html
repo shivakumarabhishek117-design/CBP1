@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medication Management System – Old Age Home</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>💊</text></svg>">
+<style>
+:root{--bg:#eef3f4;--surf:#fff;--ink:#12302f;--mute:#5b7372;--line:#d5e0e0;--teal:#0f5a57;--teal2:#16807b;--tint:#dff0ee;--ok:#1f8a4c;--okbg:#e0f3e8;--warn:#a86400;--warnbg:#fff1d4;--bad:#c4361f;--badbg:#fde4df;--r:10px}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1b1b;--surf:#132828;--ink:#e6f2f1;--mute:#93b0ae;--line:#254342;--teal:#5fcfc7;--teal2:#3aa8a1;--tint:#18403e;--okbg:#14391f;--ok:#6fd89a;--warn:#f0b955;--warnbg:#3d2f10;--bad:#ff8d78;--badbg:#44201a}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+h1,h2,h3{font-family:Georgia,"Source Serif 4",serif;font-weight:700;margin:0;line-height:1.2}
+:focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px;z-index:9}
+#side{width:250px;background:#0f3f3d;color:#e6f2f1;padding:20px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;flex:none}
+.brand{display:flex;gap:10px;align-items:center}.brand small{display:block;opacity:.75;font-size:13px}
+.logo{background:#e6f2f1;color:#0f5a57;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav a{color:inherit;text-decoration:none;padding:11px 14px;border-radius:8px}
+#nav a:hover{background:#ffffff1a}#nav a.on{background:#e6f2f1;color:#0f3f3d;font-weight:700}
+.who{margin-top:auto;font-size:13px;opacity:.9}.who input{display:block;width:100%;margin-top:4px;padding:8px;border-radius:6px;border:0;font:inherit}
+main{flex:1;min-width:0;padding:24px clamp(14px,3vw,36px) 60px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}.top h1{font-size:30px;flex:1}
+#menu{display:none}.clock{color:var(--mute);text-align:right}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:9px 16px;border-radius:8px;min-height:44px}
+button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+@media(prefers-color-scheme:dark){button.pri{color:#06201f}}
+button.sm{padding:4px 12px;min-height:34px;font-size:15px}button.bad{color:var(--bad)}
+.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:22px}
+.stat{background:var(--surf);border:1px solid var(--line);border-left:6px solid var(--teal2);border-radius:var(--r);padding:14px 16px}
+.stat b{font:700 32px Georgia,serif;display:block}.stat span{color:var(--mute);font-size:15px}
+.stat.bad{border-left-color:var(--bad)}.stat.warn{border-left-color:var(--warn)}.stat.ok{border-left-color:var(--ok)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:18px}
+.card h2{font-size:21px;margin-bottom:12px}.two{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.rail{display:flex;gap:0;overflow-x:auto;padding:6px 2px 12px}
+.slot{flex:0 0 190px;position:relative;padding:34px 12px 4px 0}
+.slot::before{content:"";position:absolute;top:13px;left:0;right:0;height:4px;background:var(--line)}
+.slot::after{content:"";position:absolute;top:6px;left:0;width:18px;height:18px;border-radius:50%;background:var(--teal2);border:3px solid var(--surf)}
+.slot.now::after{background:var(--bad);box-shadow:0 0 0 4px var(--badbg)}.slot.done::after{background:var(--ok)}
+.slot b{display:block;font:700 20px Georgia,serif}.slot small{color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;background:var(--tint);color:var(--teal)}
+.tag.given{background:var(--okbg);color:var(--ok)}.tag.missed,.tag.out{background:var(--badbg);color:var(--bad)}
+.tag.pending,.tag.low,.tag.refused,.tag.held{background:var(--warnbg);color:var(--warn)}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:8px;border-left:5px solid}
+.alert.bad{background:var(--badbg);border-color:var(--bad)}.alert.warn{background:var(--warnbg);border-color:var(--warn)}.alert.ok{background:var(--okbg);border-color:var(--ok)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mute);font-size:15px;white-space:nowrap}
+.bar-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.bar-tools .sp{flex:1}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);width:100%}
+.bar-tools input,.bar-tools select{width:auto;min-width:160px}
+label{display:block;font-size:15px;color:var(--mute);margin-bottom:10px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(520px,94vw);background:var(--surf);color:var(--ink)}dialog::backdrop{background:#0008}
+dialog h2{margin-bottom:14px}.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.rec dt{color:var(--mute);font-size:14px;margin-top:8px}.rec dd{margin:0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;padding:12px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}.empty{color:var(--mute);padding:14px}
+@media(max-width:800px){body{display:block}#side{position:fixed;z-index:5;left:-270px;transition:left .2s}body.open #side{left:0}#menu{display:block}.top h1{font-size:24px}}
+@media print{#side,.top button,.bar-tools,.skip{display:none}body{background:#fff;color:#000}.card{border:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<aside id="side">
+  <div class="brand"><span class="logo" aria-hidden="true">✚</span><div><b>Evergreen Care</b><small>Medication Management</small></div></div>
+  <nav id="nav" aria-label="Main">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#rounds">Medication rounds</a>
+    <a href="#residents">Residents</a>
+    <a href="#prescriptions">Prescriptions</a>
+    <a href="#medicines">Medicine stock</a>
+    <a href="#history">History &amp; reports</a>
+  </nav>
+  <label class="who">Signed in as
+    <input id="staff" value="Nurse Anita" aria-label="Caregiver name">
+  </label>
+</aside>
+<main>
+  <header class="top">
+    <button id="menu" aria-label="Toggle menu">☰</button>
+    <h1 id="title">Dashboard</h1>
+    <div class="clock" id="clock"></div>
+  </header>
+  <section id="view" tabindex="-1"></section>
+</main>
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Medication Management System – data is saved in this browser (localStorage). */
+const $ = s => document.querySelector(s);
+const dstr = d => d.toLocaleDateString('en-CA');
+const TODAY = () => dstr(new Date());
+const uid = () => Math.random().toString(36).slice(2, 9);
+const mins = t => +t.slice(0, 2) * 60 + +t.slice(3);
+const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function seed() {
+  const d = dstr(new Date());
+  const r = [
+    { id: 'r1', name: 'Kamala Devi', age: 82, room: '101', conditions: 'Type 2 diabetes, hypertension', allergies: 'Penicillin', doctor: 'Dr. Rao', contact: 'Suresh (son) 98450 11122' },
+    { id: 'r2', name: 'Ramesh Iyer', age: 78, room: '104', conditions: 'Heart failure, arthritis', allergies: 'None known', doctor: 'Dr. Menon', contact: 'Latha (daughter) 99001 23456' },
+    { id: 'r3', name: 'Fatima Begum', age: 85, room: '108', conditions: 'Hypothyroidism, osteoporosis', allergies: 'Sulfa drugs', doctor: 'Dr. Rao', contact: 'Imran (nephew) 97311 88776' },
+    { id: 'r4', name: 'George Mathew', age: 74, room: '112', conditions: "Parkinson's disease", allergies: 'None known', doctor: 'Dr. Nair', contact: 'Mary (wife) 98860 54321' }];
+  const m = [
+    { id: 'm1', name: 'Metformin', strength: '500 mg', stock: 60, min: 20 },
+    { id: 'm2', name: 'Amlodipine', strength: '5 mg', stock: 14, min: 15 },
+    { id: 'm3', name: 'Furosemide', strength: '40 mg', stock: 45, min: 15 },
+    { id: 'm4', name: 'Levothyroxine', strength: '50 mcg', stock: 30, min: 10 },
+    { id: 'm5', name: 'Levodopa/Carbidopa', strength: '100/25 mg', stock: 80, min: 30 },
+    { id: 'm6', name: 'Amoxicillin', strength: '500 mg', stock: 0, min: 10 }];
+  const p = [
+    { id: 'p1', rid: 'r1', mid: 'm1', dose: '1 tablet', times: ['08:00', '20:00'], notes: 'After food' },
+    { id: 'p2', rid: 'r1', mid: 'm2', dose: '1 tablet', times: ['08:00'], notes: '' },
+    { id: 'p3', rid: 'r2', mid: 'm3', dose: '1 tablet', times: ['08:00'], notes: 'Weigh before dose' },
+    { id: 'p4', rid: 'r3', mid: 'm4', dose: '1 tablet', times: ['06:30'], notes: 'Empty stomach' },
+    { id: 'p5', rid: 'r4', mid: 'm5', dose: '1 tablet', times: ['08:00', '13:00', '18:00'], notes: 'Keep timing strict' }];
+  return { residents: r, meds: m, rx: p, log: [], seeded: d };
+}
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+let DB = JSON.parse(store.get('mms') || 'null') || seed();
+const save = () => store.set('mms', JSON.stringify(DB));
+const res = id => DB.residents.find(x => x.id === id) || { name: '(removed)' };
+const med = id => DB.meds.find(x => x.id === id) || { name: '(removed)', strength: '' };
+const staff = () => $('#staff').value.trim() || 'Staff';
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2500); }
+
+/* ---- dose logic ---- */
+function doses(date) {
+  const out = [];
+  DB.rx.forEach(p => p.times.forEach(t => {
+    const l = DB.log.find(x => x.pid === p.id && x.date === date && x.time === t);
+    let status = l ? l.status : 'pending';
+    if (!l) { if (date < TODAY() || (date === TODAY() && nowMin() > mins(t) + 60)) status = 'missed'; }
+    out.push({ p, t, date, l, status, key: p.id + '|' + t });
+  }));
+  return out.sort((a, b) => a.t.localeCompare(b.t) || res(a.p.rid).name.localeCompare(res(b.p.rid).name));
+}
+const tag = s => `<span class="tag ${s}">${s[0].toUpperCase() + s.slice(1)}</span>`;
+const stockState = m => m.stock <= 0 ? 'out' : m.stock <= m.min ? 'low' : '';
+
+/* ---- views ---- */
+const V = {};
+V.dashboard = () => {
+  const ds = doses(TODAY()), c = s => ds.filter(d => d.status === s).length;
+  const low = DB.meds.filter(m => stockState(m));
+  const slots = [...new Set(ds.map(d => d.t))];
+  const nm = nowMin(), curr = slots.find(t => mins(t) + 60 >= nm);
+  const alerts = [];
+  ds.filter(d => d.status === 'missed').forEach(d => alerts.push(['bad', `Missed: ${esc(res(d.p.rid).name)} – ${esc(med(d.p.mid).name)} at ${d.t}`]));
+  DB.meds.forEach(m => { const s = stockState(m); if (s) alerts.push([s === 'out' ? 'bad' : 'warn', `${esc(m.name)} ${s === 'out' ? 'is out of stock' : 'is running low (' + m.stock + ' left)'}`]); });
+  DB.rx.forEach(p => { const a = allergyHit(p.rid, p.mid); if (a) alerts.push(['bad', `Allergy conflict: ${esc(res(p.rid).name)} is allergic to ${esc(a)} but prescribed ${esc(med(p.mid).name)}`]); });
+  return `<div class="grid stats">
+    <div class="stat"><b>${DB.residents.length}</b><span>Residents</span></div>
+    <div class="stat"><b>${ds.length}</b><span>Doses today</span></div>
+    <div class="stat ok"><b>${c('given')}</b><span>Given</span></div>
+    <div class="stat warn"><b>${c('pending')}</b><span>Still to give</span></div>
+    <div class="stat bad"><b>${c('missed')}</b><span>Missed</span></div>
+    <div class="stat ${low.length ? 'warn' : ''}"><b>${low.length}</b><span>Low-stock medicines</span></div></div>
+  <div class="card"><h2>Today's medication rounds</h2>${slots.length ? `<div class="rail">${slots.map(t => {
+    const g = ds.filter(d => d.t === t), done = g.filter(d => d.status !== 'pending' && d.status !== 'missed').length, miss = g.filter(d => d.status === 'missed').length;
+    return `<div class="slot ${t === curr ? 'now' : done === g.length ? 'done' : ''}"><b>${t}</b><small>${t === curr ? 'Current round · ' : ''}${done} of ${g.length} done${miss ? ', ' + miss + ' missed' : ''}</small><div class="bar"><i style="width:${done / g.length * 100}%"></i></div>${g.map(d => `<small>${esc(res(d.p.rid).name.split(' ')[0])}: ${esc(med(d.p.mid).name)}</small><br>`).join('')}</div>`;
+  }).join('')}</div><a href="#rounds"><button class="pri">Open medication rounds</button></a>` : '<p class="empty">No doses scheduled today. Add a prescription to begin.</p>'}</div>
+  <div class="card"><h2>Alerts</h2>${alerts.length ? alerts.map(a => `<div class="alert ${a[0]}">${a[1]}</div>`).join('') : '<div class="alert ok">All clear – no missed doses, stock problems or allergy conflicts.</div>'}</div>`;
+};
+
+V.rounds = () => {
+  const date = V._date || TODAY(), ds = doses(date);
+  return `<div class="bar-tools"><label style="margin:0">Date <input type="date" id="rdate" value="${date}"></label><span class="sp"></span></div>
+  <div class="card tw">${ds.length ? `<table><thead><tr><th>Time</th><th>Resident</th><th>Medicine</th><th>Dose</th><th>Status</th><th></th></tr></thead><tbody>${ds.map(d => `<tr><td><b>${d.t}</b></td><td>${esc(res(d.p.rid).name)}<br><small>Room ${esc(res(d.p.rid).room)}</small></td><td>${esc(med(d.p.mid).name)} ${esc(med(d.p.mid).strength)}${d.p.notes ? `<br><small>${esc(d.p.notes)}</small>` : ''}</td><td>${esc(d.p.dose)}</td><td>${tag(d.status)}${d.l ? `<br><small>${esc(d.l.by)} at ${d.l.at}</small>` : ''}</td><td>${d.l ? '' : `<button class="pri sm" data-act="give" data-k="${d.key}" data-d="${date}">Record</button>`}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No doses scheduled for this date.</p>'}</div>`;
+};
+
+V.residents = () => `<div class="bar-tools"><input id="q" placeholder="Search residents" aria-label="Search residents"><span class="sp"></span><button class="pri" data-act="addres">Add resident</button></div>
+<div class="card tw"><table><thead><tr><th>Name</th><th>Room</th><th>Conditions</th><th>Allergies</th><th></th></tr></thead><tbody id="rl">${DB.residents.map(r => `<tr data-s="${esc((r.name + r.room + r.conditions).toLowerCase())}"><td><b>${esc(r.name)}</b><br><small>${r.age} yrs</small></td><td>${esc(r.room)}</td><td>${esc(r.conditions)}</td><td>${/none/i.test(r.allergies) ? esc(r.allergies) : `<span class="tag out">${esc(r.allergies)}</span>`}</td><td><button class="sm" data-act="rec" data-id="${r.id}">Medical record</button> <button class="sm" data-act="editres" data-id="${r.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`;
+
+V.prescriptions = () => `<div class="bar-tools"><span class="sp"></span><button class="pri" data-act="addrx">Add prescription</button></div>
+<div class="card tw">${DB.rx.length ? `<table><thead><tr><th>Resident</th><th>Medicine</th><th>Dose</th><th>Times</th><th>Notes</th><th></th></tr></thead><tbody>${DB.rx.map(p => `<tr><td>${esc(res(p.rid).name)}</td><td>${esc(med(p.mid).name)} ${esc(med(p.mid).strength)}</td><td>${esc(p.dose)}</td><td>${p.times.join(', ')}</td><td>${esc(p.notes)}</td><td><button class="sm bad" data-act="delrx" data-id="${p.id}">Stop</button></td></tr>`).join('')}</tbody></table>` : '<p class="empty">No active prescriptions.</p>'}</div>`;
+
+V.medicines = () => `<div class="bar-tools"><span class="sp"></span><button class="pri" data-act="addmed">Add medicine</button></div>
+<div class="card tw"><table><thead><tr><th>Medicine</th><th>Strength</th><th>In stock</th><th>Reorder at</th><th>Status</th><th></th></tr></thead><tbody>${DB.meds.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.strength)}</td><td>${m.stock}</td><td>${m.min}</td><td>${stockState(m) ? tag(stockState(m)) : tag('given').replace('Given', 'OK')}</td><td><button class="sm" data-act="restock" data-id="${m.id}">Restock</button></td></tr>`).join('')}</tbody></table></div>`;
+
+V.history = () => {
+  const L = [...DB.log].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  return `<div class="bar-tools"><span class="sp"></span><button data-act="csv">Export CSV</button><button class="pri" onclick="print()">Print report</button></div>
+  <div class="card tw"><h2>Administration history</h2>${L.length ? `<table><thead><tr><th>Date</th><th>Time</th><th>Resident</th><th>Medicine</th><th>Status</th><th>Recorded by</th><th>Note</th></tr></thead><tbody>${L.map(l => { const p = DB.rx.find(x => x.id === l.pid); return `<tr><td>${l.date}</td><td>${l.time}</td><td>${esc(l.rn)}</td><td>${esc(l.mn)}</td><td>${tag(l.status)}</td><td>${esc(l.by)}</td><td>${esc(l.note)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="empty">Nothing recorded yet. Record doses from Medication rounds.</p>'}</div>`;
+};
+
+/* ---- forms / dialogs ---- */
+const dlg = $('#dlg'), dform = $('#dform');
+function openForm(title, body, onSave, saveLabel = 'Save') {
+  dform.innerHTML = `<h2>${title}</h2>${body}<div class="acts"><button type="button" onclick="dlg.close()">Cancel</button>${onSave ? `<button class="pri" value="ok">${saveLabel}</button>` : ''}</div>`;
+  dform.onsubmit = e => { if (onSave && !onSave(Object.fromEntries(new FormData(dform)))) e.preventDefault(); };
+  dlg.showModal();
+}
+const fld = (n, l, v = '', t = 'text', req = true) => `<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${req ? 'required' : ''}></label>`;
+const opts = (arr, f) => arr.map(x => `<option value="${x.id}">${esc(f(x))}</option>`).join('');
+function allergyHit(rid, mid) {
+  const a = res(rid).allergies || '', n = med(mid).name.toLowerCase();
+  const map = { penicillin: ['amoxicillin', 'penicillin', 'ampicillin'], sulfa: ['sulfa', 'sulfamethoxazole', 'furosemide'], aspirin: ['aspirin'] };
+  for (const w of a.toLowerCase().split(/[,;/]| and /).map(s => s.trim()).filter(s => s && !/none/.test(s))) {
+    const key = Object.keys(map).find(k => w.includes(k));
+    if (n.includes(w) || (key && map[key].some(x => n.includes(x)))) return a;
+  }
+  return '';
+}
+function resForm(r = {}) {
+  openForm(r.id ? 'Edit resident' : 'Add resident', fld('name', 'Full name', r.name) + fld('age', 'Age', r.age, 'number') + fld('room', 'Room', r.room) + fld('conditions', 'Medical conditions', r.conditions) + fld('allergies', 'Allergies (type "None known" if none)', r.allergies) + fld('doctor', 'Doctor', r.doctor, 'text', false) + fld('contact', 'Emergency contact', r.contact, 'text', false), v => {
+    if (r.id) Object.assign(r, v); else DB.residents.push({ id: uid(), ...v });
+    save(); render(); toast('Resident saved'); return true;
+  });
+}
+function giveForm(key, date) {
+  const d = doses(date).find(x => x.key === key), m = med(d.p.mid);
+  const hit = allergyHit(d.p.rid, d.p.mid);
+  openForm('Record dose', `${hit ? `<div class="alert bad"><b>Allergy warning:</b> ${esc(res(d.p.rid).name)} is allergic to ${esc(hit)}. Do not give – contact the doctor.</div>` : ''}
+  <p><b>${esc(res(d.p.rid).name)}</b> – ${esc(m.name)} ${esc(m.strength)}, ${esc(d.p.dose)} at ${d.t}</p>
+  <p>${m.stock <= 0 ? '<span class="tag out">Out of stock</span>' : 'Stock left: ' + m.stock}</p>
+  <label>Outcome<select name="status"><option value="given">Given</option><option value="refused">Refused by resident</option><option value="held">Held on doctor's advice</option></select></label>
+  <label>Note (optional)<textarea name="note" rows="2"></textarea></label>`, v => {
+    if (v.status === 'given' && m.stock <= 0) { toast('Cannot record: medicine is out of stock'); return false; }
+    if (v.status === 'given' && hit && !confirm('Allergy conflict. Record as given anyway?')) return false;
+    if (v.status === 'given') m.stock--;
+    DB.log.push({ id: uid(), pid: d.p.id, date, time: d.t, status: v.status, note: v.note, by: staff(), at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), rn: res(d.p.rid).name, mn: m.name + ' ' + m.strength });
+    save(); render(); toast('Dose recorded'); return true;
+  }, 'Save record');
+}
+function rxForm() {
+  if (!DB.residents.length || !DB.meds.length) return toast('Add a resident and a medicine first');
+  openForm('Add prescription', `<label>Resident<select name="rid">${opts(DB.residents, r => r.name + ' (Room ' + r.room + ')')}</select></label><label>Medicine<select name="mid">${opts(DB.meds, m => m.name + ' ' + m.strength)}</select></label>` + fld('dose', 'Dose (e.g. 1 tablet)') + fld('times', 'Times, 24-hour, separated by commas (e.g. 08:00, 20:00)') + fld('notes', 'Instructions', '', 'text', false), v => {
+    const times = v.times.split(',').map(s => s.trim()).filter(Boolean);
+    if (!times.length || times.some(t => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t))) { toast('Use times like 08:00, 20:00'); return false; }
+    const hit = allergyHit(v.rid, v.mid);
+    if (hit && !confirm(`Allergy conflict: ${res(v.rid).name} is allergic to ${hit}. Add anyway?`)) return false;
+    DB.rx.push({ id: uid(), rid: v.rid, mid: v.mid, dose: v.dose, times: [...new Set(times)].sort(), notes: v.notes });
+    save(); render(); toast('Prescription added'); return true;
+  });
+}
+function recView(id) {
+  const r = res(id), rx = DB.rx.filter(p => p.rid === id), h = DB.log.filter(l => rx.some(p => p.id === l.pid) || l.rn === r.name).slice(-5).reverse();
+  openForm(esc(r.name), `<dl class="rec"><dt>Age / Room</dt><dd>${r.age} yrs, Room ${esc(r.room)}</dd><dt>Conditions</dt><dd>${esc(r.conditions)}</dd><dt>Allergies</dt><dd>${esc(r.allergies)}</dd><dt>Doctor</dt><dd>${esc(r.doctor || '–')}</dd><dt>Emergency contact</dt><dd>${esc(r.contact || '–')}</dd>
+  <dt>Current medicines</dt><dd>${rx.map(p => `${esc(med(p.mid).name)} – ${esc(p.dose)} at ${p.times.join(', ')}`).join('<br>') || 'None'}</dd><dt>Recent doses</dt><dd>${h.map(l => `${l.date} ${l.time} ${esc(l.mn)} – ${l.status}`).join('<br>') || 'None recorded'}</dd></dl>`, null);
+}
+
+/* ---- actions ---- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, a = b.dataset.act;
+  if (a === 'give') giveForm(b.dataset.k, b.dataset.d);
+  if (a === 'addres') resForm();
+  if (a === 'editres') resForm(DB.residents.find(r => r.id === id));
+  if (a === 'rec') recView(id);
+  if (a === 'addrx') rxForm();
+  if (a === 'delrx' && confirm('Stop this prescription? Past records are kept.')) { DB.rx = DB.rx.filter(p => p.id !== id); save(); render(); toast('Prescription stopped'); }
+  if (a === 'addmed') openForm('Add medicine', fld('name', 'Medicine name') + fld('strength', 'Strength (e.g. 500 mg)') + fld('stock', 'Quantity in stock', 0, 'number') + fld('min', 'Reorder level', 10, 'number'), v => { DB.meds.push({ id: uid(), name: v.name, strength: v.strength, stock: +v.stock, min: +v.min }); save(); render(); toast('Medicine added'); return true; });
+  if (a === 'restock') { const m = med(id); openForm('Restock ' + esc(m.name), fld('n', 'Quantity received', 30, 'number'), v => { m.stock += +v.n; save(); render(); toast('Stock updated'); return true; }); }
+  if (a === 'csv') {
+    const rows = [['Date', 'Time', 'Resident', 'Medicine', 'Status', 'By', 'Note'], ...DB.log.map(l => [l.date, l.time, l.rn, l.mn, l.status, l.by, l.note])];
+    const csv = rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+    const x = document.createElement('a'); x.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); x.download = 'medication-history.csv'; x.click();
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') document.querySelectorAll('#rl tr').forEach(tr => tr.hidden = !tr.dataset.s.includes(e.target.value.toLowerCase()));
+});
+document.addEventListener('change', e => { if (e.target.id === 'rdate') { V._date = e.target.value; render(); } });
+$('#menu').onclick = () => document.body.classList.toggle('open');
+$('#staff').value = store.get('mms-staff') || 'Nurse Anita';
+$('#staff').onchange = () => store.set('mms-staff', staff());
+
+/* ---- router ---- */
+const TITLES = { dashboard: 'Dashboard', rounds: 'Medication rounds', residents: 'Residents', prescriptions: 'Prescriptions', medicines: 'Medicine stock', history: 'History & reports' };
+function render() {
+  const k = V[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard';
+  $('#title').textContent = TITLES[k]; $('#view').innerHTML = V[k]();
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + k));
+  document.body.classList.remove('open'); document.title = TITLES[k] + ' – Medication Management';
+}
+const tick = () => $('#clock').textContent = new Date().toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+addEventListener('hashchange', render); tick(); setInterval(() => { tick(); if (!dlg.open && !location.hash.match(/residents|medicines|prescriptions/)) render(); }, 60000);
+render();
+</script>
+</body>
+</html>
